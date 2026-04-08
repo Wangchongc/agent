@@ -1,0 +1,83 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: agent-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/agent_platform?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:your-api-key-here}
+      chat:
+        options:
+          model: qwen-plus
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.company.agent.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+cache:
+  caffeine:
+    chatClientCache:
+      maximumSize: 500
+      expireAfterWrite: 3600s
+    toolCache:
+      maximumSize: 1000
+      expireAfterWrite: 300s
+
+# JWT（同 gateway 配置保持一致）
+jwt:
+  secret: ${JWT_SECRET:agent-platform-secret-key-change-in-production}
+  expiration: 86400
+
+# 登录账号（无用户体系，从配置读取）
+auth:
+  username: ${AUTH_USERNAME:admin}
+  password: ${AUTH_PASSWORD:admin123}
+
+# 内容安全
+safety:
+  max-input-length: 10000
+  forbidden-words:
+    - 违禁词1
+    - 违禁词2
+  injection-patterns:
+    - "(?i)ignore\\s+(previous|all)\\s+instructions"
+    - "(?i)you\\s+are\\s+now"
+    - "(?i)forget\\s+everything"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.company.agent: DEBUG
